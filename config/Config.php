@@ -21,6 +21,7 @@ class Config
         $config_data->titulo2 = $xml->titulos->titulo2;
         $config_data->titulo3 = $xml->titulos->titulo3;
 
+        $config_data->contenedor_privado = $xml->contenedor->privado;
         $config_data->contenedor_ruta_base = $xml->contenedor->ruta_base;
         //$config_data->nivel_inicial = "";
 

@@ -1,12 +1,15 @@
 <?php
 
 
+//session_start();
+
 require_once CONFIG_PATH . '/Config.php'; //incluye la variable de $config_data para la configuracion
+
 
 class UploadFilesController
 {
 
-     private static function uploadFile($nivel_inicial, $ruta_destino, $archivo)
+    private static function uploadFile($nivel_inicial, $ruta_destino, $archivo)
     {
         $config_data = Config::load();
         $ruta_busqueda_base = $config_data->contenedor_ruta_base . $nivel_inicial . $ruta_destino;
@@ -27,9 +30,9 @@ class UploadFilesController
     public static function uploadFiles($nivel_inicial, $ruta_destino, $archivos)
     {
         foreach ($archivos as $archivo) {
-           self::uploadFile($nivel_inicial, $ruta_destino, $archivo);
+            self::uploadFile($nivel_inicial, $ruta_destino, $archivo);
         }
-        
+
         echo json_encode([
             'files_upload_ok' => true
         ]);

@@ -5,6 +5,7 @@
 
 require_once CONFIG_PATH . '/Config.php'; //incluye la variable de $config_data para la configuracion
 
+
 class ContenidoController
 {
 

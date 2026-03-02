@@ -5,10 +5,19 @@ $(function () {
 
   // inicial
 
-  cargarContenido("\\");
+  cargarContenido("");
 
-  initCanvasToDragAndDrop();
-  initMenuContenedor();
+  let rol_id = $("#hd_rol_id").val();
+
+  if (rol_id == "1") {
+    initCanvasToDragAndDrop();
+    initMenuContenedor();
+    initDataTableUsuarios();
+  }
+  if (rol_id == "2") {
+    initCanvasToDragAndDrop();
+    initMenuContenedor();
+  }
   //ocultamos la animacion de carga
   loader(false);
 });
@@ -59,12 +68,12 @@ function initJSTree() {
     });
 
   //cargamos por primera vez el jstree
-  let ruta_actual = $("#hd_ruta_actual").val();
-  cargarJSTree(ruta_actual);
+  //let ruta_actual = $("#hd_ruta_actual").val();
+  cargarJSTree();
 }
 
 //--Cargar arbol de carpetas --------------------------------------------------------
-function cargarJSTree(ruta_actual) {
+function cargarJSTree() {
   loader(true);
   const obj = new Object();
   //obj.ruta = ruta_actual;
@@ -126,8 +135,12 @@ function construirRutaJSTreePorNodeId(nodeId, jstreeInstance) {
   return ruta.reverse().join("\\");
 }
 
-//inicializa el datatable --------------------------------------------------------------------------
+//inicializa loa DATATABLES --------------------------------------------------------------------------
+
+//inicializa dattables de los items en detalle-----
+//esta se debe invocar todas las veces ya que se crea y se destruye bajo demanda
 function initDataTable() {
+  //tabla de items en vista detalles --------
   $("#table_items_view").DataTable({
     paging: false,
     info: false,
@@ -136,6 +149,29 @@ function initDataTable() {
     language: {
       emptyTable: "No hay archivos",
     },
+    autoWidth: false,
+    /* columnDefs: [
+      { width: "40px", targets: 0 },
+      { width: "300px", targets: 2 },
+      { width: "180px", targets: [3, 4, 5] },
+    ],*/
+  }); //datatable_es-ES
+}
+
+//inicializa datables de los usuarios -------------
+//esta solo se llama una vez ya que siempre existe desde el inicio de la pagiva como elemento estatico
+function initDataTableUsuarios() {
+  //tabla de lista de usuarios
+  $("#config_table_users").DataTable({
+    paging: false,
+    info: false,
+    lengthChange: false,
+    searching: false,
+    language: {
+      emptyTable: "No hay archivos",
+    },
+    autoWidth: false,
+    columnDefs: [{ orderable: false, targets: 8 }],
   }); //datatable_es-ES
 }
 
@@ -253,7 +289,9 @@ function armarResultadosContenidoIconos(contenedor_items, items) {
       let image_name = "file_extension_" + ext + ".png";
       contenido_items +=
         " <div class='col-3'>" +
-        "<div class='item_icon_view' style='display: inline-block;' nombre='" +
+        "<div class='item_icon_view' style='display: inline-block;' id='item_" +
+        i +
+        "' nombre='" +
         nombre +
         "' tipo='file' >" +
         "<a href='" +
@@ -261,20 +299,23 @@ function armarResultadosContenidoIconos(contenedor_items, items) {
         "' target='_blank'>" +
         "<img src='./images/32x32/" +
         image_name +
-        "' />" +
+        "'/><label>" +
         nombre +
-        "</a></div>" +
+        "</label></a></div>" +
         "</div>";
     } else {
       contenido_items +=
         " <div class='col-3'>" +
-        "<div class='item_icon_view mostrarContenidoCarpeta' style='display: inline-block;' nombre='" +
+        "<div class='item_icon_view mostrarContenidoCarpeta' style='display: inline-block;' id='item_" +
+        i +
+        "' nombre='" +
         nombre +
         "' tipo='folder' >" +
         "<a href='#'>" +
         "<img src='./images/32x32/folder.png' />" +
+        "<label>" +
         nombre +
-        "</a></div>" +
+        "</label></a></div>" +
         "</div>";
     }
 
@@ -291,13 +332,13 @@ function armarResultadosContenidoIconos(contenedor_items, items) {
 //esta funcion arma la estructura html para la vista de detalle ----------------------------------------------------------------------------------------------------------------------------
 function armarResultadosContenidoDetalles(contenedor_items, items) {
   let contenido_items =
-    "<table id='table_items_view' class='table' style='width: 100%;'>" +
-    "<thead  class='table-light'><tr><th><input type='checkbox' id='all_checkbox'>" 
-    +"</th><th>Nombre</th>"
-    +"<th>Tamaño</th>"
-    +"<th>Tipo</th><th>Fecha Creación</th>"
-    +"<th>Fecha Modificación</th>"
-    +"</tr></thead><tbody>";
+    "<table id='table_items_view' class='table'>" +
+    "<thead  class='table-light'><tr><th><input type='checkbox' id='all_checkbox'>" +
+    "</th><th>Nombre</th>" +
+    "<th>Tamaño</th>" +
+    "<th>Tipo</th><th>Fecha Creación</th>" +
+    "<th>Fecha Modificación</th>" +
+    "</tr></thead><tbody>";
   let contador = 1;
   for (i = 0; i < items.length; i++) {
     //let id = items[i].id;
@@ -319,7 +360,9 @@ function armarResultadosContenidoDetalles(contenedor_items, items) {
         contador +
         "'></td>" +
         "<td>" +
-        "<div class='item_icon_detail' style='display: fit-content;' nombre='" +
+        "<div class='item_icon_detail' style='display: fit-content;' id='item_" +
+        i +
+        "' nombre='" +
         nombre +
         "' tipo='file'>" +
         "<a href='" +
@@ -327,9 +370,10 @@ function armarResultadosContenidoDetalles(contenedor_items, items) {
         "' target='_blank'>" +
         "<img src='./images/32x32/" +
         image_name +
-        "' />" +
+        "'/>" +
+        "<label>" +
         nombre +
-        "</a>" +
+        "</label></a>" +
         "</div></td>" +
         "<td>" +
         fsize +
@@ -350,13 +394,16 @@ function armarResultadosContenidoDetalles(contenedor_items, items) {
         contador +
         "'></td>" +
         "<td>" +
-        "<div class='item_icon_detail mostrarContenidoCarpeta' style='display: inline-block;' nombre='" +
+        "<div class='item_icon_detail mostrarContenidoCarpeta' style='display: inline-block;' id='item_" +
+        i +
+        "' nombre='" +
         nombre +
         "' tipo='folder'>" +
         "<a href='#'>" +
         "<img src='./images/32x32/folder.png' />" +
+        "<label>" +
         nombre +
-        "</a>" +
+        "</label></a>" +
         "</div></td>" +
         "<td>&nbsp;</td>" +
         "<td>&nbsp;</td>" +
@@ -408,7 +455,7 @@ function initButtonsOn() {
   //boton inicio --------
   $(document).on("click", "#btn_home_file", function (event) {
     $("#hd_ruta_actual").val("");
-    cargarContenido("\\");
+    cargarContenido("");
     $("#jstree").jstree(true).close_all();
     $("#jstree").jstree(true).deselect_all(); //deseleccionamos todos los nodos del arbol
   });
@@ -456,13 +503,7 @@ function initButtonsOn() {
     if (pos >= 0) {
       let ruta_up = ruta_actual.substring(0, pos);
 
-      if (ruta_up == "") {
-        $("#hd_ruta_actual").val("");
-      }
-      //  if (ruta_up == "") {
-      //   ruta_up = "\\";
-      // }
-       //$("#hd_ruta_actual").val(ruta_up);
+      $("#hd_ruta_actual").val(ruta_up);
 
       actualizarElementoArbolPorSeleccion(ruta_up);
       cargarContenido(ruta_up);
@@ -481,7 +522,22 @@ function initButtonsOn() {
     downloadFiles(archivos);
   });
 
-  //chbox de todos los checkbox ---------------------------
+  //boton configuracion usuario -----------------------------------------------------------
+  $(document).on("click", "#btn_config_user", function (event) {
+    cargarUsuarios();
+  });
+
+  //boton configuracion general -----------------------------------------------------------
+  $(document).on("click", "#btn_config", function (event) {
+    cargarConfiguracion();
+  });
+
+  //boton salir de la session -----------------------------------------------------------
+  $(document).on("click", "#btn_logout", function (event) {
+    alert("Salir");
+  });
+
+  //chbox de todos los checkbox ----------------------------------------------------------------------------
   $(document).on("change", "#all_checkbox", function () {
     if ($(this).is(":checked")) {
       $("input[name^='checkbox_']").prop("checked", this.checked);
@@ -490,18 +546,112 @@ function initButtonsOn() {
     }
   });
 
+  //funciones del menu contextual (boton derecho del mouse) -------------------------------------------------
   $(document).on(
     "click",
-    "#btn_folder_add , #btn_folder_delete , #btn_folder_renombrar , #btn_file_delete , #btn_file_renombrar",
+    "#btn_folder_add , #btn_folder_delete , #btn_folder_rename , #btn_file_delete , #btn_file_rename",
     function (e) {
       let ruta_actual = $("#hd_ruta_actual").val();
-      alert($(this).attr("id") + " --- " + ruta_actual);
-      //addFolder
-    },
-  );
-}
+      //datos del item referenciado
+      let id_item_seleccionado = $("#hd_item_seleccionado").val();
+      let item = $("#" + id_item_seleccionado);
+      let nombre_item = item.attr("nombre");
+      let tipo_id = $(this).attr("id"); //tipo del boton del menu
+      //alert($(this).attr("id") + " --- " + nombre_item_seleccionado);
+      let tipo_item = tipo_id.substring(4);
 
-//obtenemos  la ruta de carpetas de un nodo del arbol ----------------------------------
+      if (tipo_item == "folder_add") {
+        administrarContenido("folder_add", ruta_actual, nombre_item);
+      } else if (tipo_item == "folder_delete") {
+        if (
+          confirm("¿Seguro que deseas eliminar la carpeta " + nombre_item + "?")
+        ) {
+          administrarContenido("folder_delete", ruta_actual, nombre_item);
+        }
+      } else if (tipo_item == "folder_rename") {
+        //removemos la funcion de click para que no se active durante la edicion del nombre
+        item.removeClass("mostrarContenidoCarpeta");
+        let label = item.find("label");
+        let l_nombre = label.text();
+
+        //let a_ref = item.find("a");
+        //a_ref.removeAttr("href");
+
+        label.replaceWith(
+          "<input type='text' id='editing_name' value='" +
+            l_nombre +
+            "' last_value='" +
+            l_nombre +
+            "'/>",
+        );
+        $("#editing_name").focus();
+      } else if (tipo_item == "file_delete") {
+        if (
+          confirm("¿Seguro que deseas eliminar el archivo " + nombre_item + "?")
+        ) {
+          administrarContenido("file_delete", ruta_actual, nombre_item);
+        }
+      } else if (tipo_item == "file_rename") {
+        item.find("a").removeAttr("href"); //removemos la referencia del link para que no se active durante la edicion del nombre
+        let label = item.find("label");
+        let l_nombre = label.text();
+
+        label.replaceWith(
+          "<input type='text' id='editing_name' value='" +
+            l_nombre +
+            "' last_value='" +
+            l_nombre +
+            "'/>",
+        );
+        $("#editing_name").focus();
+      }
+    }, //end function
+  ); //end on
+
+  //detectar click en todo el documento -----------------------------------------
+  $(document).on("click", function (e) {
+    //si el que hace el clic es un elemento editado
+    //si exiuste al menos un elemento
+    if ($("#editing_name").length) {
+      let focus = $("#editing_name").is(":focus");
+      if (!focus) {
+        let ruta_actual = $("#hd_ruta_actual").val();
+        let id_item_seleccionado = $("#hd_item_seleccionado").val();
+        let item = $("#" + id_item_seleccionado);
+        let nombre_item = item.attr("nombre");
+        let editing_name = $("#editing_name").val();
+        administrarContenido(
+          "folder_file_rename",
+          ruta_actual,
+          nombre_item,
+          editing_name,
+        );
+      }
+    }
+  }); //end keydown todo el documento
+
+  //detectar teclado en todo el documento -----------------------------------------
+  $(document).on("keydown", function (e) {
+    if (e.key === "Enter") {
+      //si existe un valor diferente de indefinido de un nombre editado
+      if ($("#editing_name").length) {
+        let ruta_actual = $("#hd_ruta_actual").val();
+        let id_item_seleccionado = $("#hd_item_seleccionado").val();
+        let item = $("#" + id_item_seleccionado);
+        let nombre_item = item.attr("nombre");
+        let editing_name = $("#editing_name").val();
+        administrarContenido(
+          "folder_file_rename",
+          ruta_actual,
+          nombre_item,
+          editing_name,
+        );
+      }
+    }
+  }); //end keydown todo el documento
+} //fin initButtons
+
+//obtenemos  la ruta de carpetas de un nodo del arbol ------------------------------------------------------------
 function obtenerIdPorRutaTexto(treeId, ruta) {
   //remplazamos la primera ocurrencia de \\ ya que al hacer el split si existe este caracter
   // lo identifica como un elemento mas del arreglo al inicio
@@ -529,7 +679,7 @@ function obtenerIdPorRutaTexto(treeId, ruta) {
   return nodoActual;
 }
 
-//inicializamos la zona de recepcion del drag & drop de archivos ----------------
+//inicializamos la zona de recepcion del drag & drop de archivos ---------------------------------------------------
 function initCanvasToDragAndDrop() {
   //const canvas = document.getElementById("myCanvas");
   const canvas = document.getElementById("contenedor_items"); //al parecer no funciona con jquery
@@ -556,20 +706,20 @@ function initCanvasToDragAndDrop() {
   });
 }
 
-// Enviar al backend (servidor) -------------------------------------------------------
+// Enviar al backend (servidor) --------------------------------------------------------------------------------------
 function enviarArchivoServidor(archivos) {
- let contador =0;
+  let contador = 0;
 
   ruta_destino = $("#hd_ruta_actual").val(); //guardamos la ruta de archivos seleccionada
 
   const formData = new FormData();
   //formData.append("archivo", archivo);
   formData.append("ruta_destino", ruta_destino);
-   for (let archivo of archivos) {
-      let nombre_archivo = "archivo"+contador; 
-      formData.append(nombre_archivo, archivo);
-      contador++;
-    }
+  for (let archivo of archivos) {
+    let nombre_archivo = "archivo" + contador;
+    formData.append(nombre_archivo, archivo);
+    contador++;
+  }
 
   //fetch("upload.php", {
   //"?controller=downloadfiles&action=downloadZipFile&nombre_archivo_zip=" +
@@ -579,7 +729,7 @@ function enviarArchivoServidor(archivos) {
   })
     // .then((r) => r.json())
     // .then((resp) => console.log(resp))
-    //se recive  como dato json desde el servidor 
+    //se recive  como dato json desde el servidor
     .then((files_upload_ok) => {
       //console.log(files_upload_ok);
       //se actualiza el contenido
@@ -602,7 +752,7 @@ function ajustarCSSContenedorItems(current_vista) {
   }
 }
 
-//funcion click en toda la pagina ----------------------------------
+//funcion click en toda la pagina --------------------------------------------------------------------------------------------------
 function initFuncionesGenerales() {
   $(document).on("click", function (e) {
     // console.log('Click en la página');
@@ -611,42 +761,40 @@ function initFuncionesGenerales() {
   });
 }
 
+//inicializamos los menus contextuales ------------------------------------------------------------------------------------------------
 function initMenuContenedor() {
   const menu_contenedor = document.getElementById("menu_contenedor");
-
-  //ocultarMenuContenedor();
-  // document.addEventListener('mousemove', (e) => {
-  // tooltip.style.left = (e.clientX + 10) + 'px';
-  // tooltip.style.top  = (e.clientY + 10) + 'px';
-  // });
-
-  /*  $("#contenedor_items").on("contextmenu", function (e) {
-         e.preventDefault(); // evita el menú contextual del navegador
-         alert("Clic derecho detectado");
-         menu_contenedor.style.left = (e.clientX) + 'px';
-         menu_contenedor.style.top  = (e.clientY) + 'px';
- mostrarMenuContenedor();
- 
-     });*/
 
   //se capturan los eventos del boton derecho delmouse para los items y para el contenedor
   $(document).on(
     "contextmenu",
     "#contenedor_items, .item_icon_view, .item_icon_detail",
     function (e) {
-      e.preventDefault(); // evita el menú contextual del navegador
-      //alert("Clic derecho detectado item"+ $(this).attr('nombre'));
-      let tipo = $(this).attr("tipo");
-      menu_contenedor.style.left = e.clientX + "px";
-      menu_contenedor.style.top = e.clientY + "px";
-
       //si ya se hizo un click con el boton derecho
       $is_item_prev_click_derecho = $("#hd_item_prev_click_derecho").val();
 
       if ($is_item_prev_click_derecho == "false") {
+        e.preventDefault(); // evita el menú contextual del navegador
+        //alert("Clic derecho detectado item"+ $(this).attr('nombre'));
+        let tipo = $(this).attr("tipo");
+        menu_contenedor.style.left = e.clientX + "px";
+        menu_contenedor.style.top = e.clientY + "px";
+
         //obtenemos la ruta para saber a quien se hizo clic
-        let ruta = $(this).attr("ruta");
-        $("#hd_ruta_actual").val(ruta);
+        // let nombre_item = $(this).attr("nombre");
+        // $("#hd_item_seleccionado").val(nombre_item);
+
+        //si hay algun item seleccionado, lo deseleccionamos---
+
+        if ($("#editing_name").length) {
+          let nom = $("#editing_name").attr("last_value");
+          $("#editing_name").replaceWith("<label>" + nom + "</label>");
+        }
+
+        let id_item = $(this).prop("id");
+        $("#hd_item_seleccionado").val(id_item);
+
+        //$("#hd_ruta_actual").val(ruta);
 
         //mostramos el menu del boton derecho del mouse
         mostrarMenuContenedor(tipo);
@@ -664,21 +812,21 @@ function mostrarMenuContenedor(tipo) {
   if (tipo == "file") {
     $("#btn_folder_add").parent().css("display", "none");
     $("#btn_folder_delete").parent().css("display", "none");
-    $("#btn_folder_renombrar").parent().css("display", "none");
+    $("#btn_folder_rename").parent().css("display", "none");
     $("#btn_file_delete").parent().css("display", "block");
-    $("#btn_file_renombrar").parent().css("display", "block");
+    $("#btn_file_rename").parent().css("display", "block");
   } else if (tipo == "folder") {
     $("#btn_folder_add").parent().css("display", "none");
     $("#btn_folder_delete").parent().css("display", "block");
-    $("#btn_folder_renombrar").parent().css("display", "block");
+    $("#btn_folder_rename").parent().css("display", "block");
     $("#btn_file_delete").parent().css("display", "none");
-    $("#btn_file_renombrar").parent().css("display", "none");
+    $("#btn_file_rename").parent().css("display", "none");
   } else {
     $("#btn_folder_add").parent().css("display", "block");
     $("#btn_folder_delete").parent().css("display", "none");
-    $("#btn_folder_renombrar").parent().css("display", "none");
+    $("#btn_folder_rename").parent().css("display", "none");
     $("#btn_file_delete").parent().css("display", "none");
-    $("#btn_file_renombrar").parent().css("display", "none");
+    $("#btn_file_rename").parent().css("display", "none");
   }
 
   $("#menu_contenedor").css("display", "block");
@@ -688,29 +836,125 @@ function ocultarMenuContenedor() {
   $("#menu_contenedor").css("display", "none");
 }
 
+//funcion fetch para administrar el contenido d elos archivos ----------------------------------
+async function administrarContenido(
+  tipo_item,
+  ruta_actual,
+  nombre_item_seleccionado,
+  nuevo_nombre,
+) {
+  try {
+    const response = await fetch(
+      //"?controller=administrarArchivos&action=addFolder",
+      "?controller=administrarArchivos&action=" + tipo_item,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          tipo_item: tipo_item,
+          ruta_actual: ruta_actual,
+          nombre_item_seleccionado: nombre_item_seleccionado,
+          nuevo_nombre: nuevo_nombre,
+        }),
+      },
+    );
 
-
-async function addFolder(nombre_folder) {
-    try {
-        const response = await fetch('?controller=administrarArchivos&action=addFolder', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                nombre_folder: $nombre_folder
-            })
-        });
-
-        if (!response.ok) {
-            throw new Error('Error en la petición');
-        }
-
-        const data = await response.json();
-
-        let textContent =  JSON.stringify(data, null, 2);
-
-    } catch (error) {
-        console.error('Error:', error);
+    if (!response.ok) {
+      throw new Error("Error en la petición");
     }
+
+    const data = await response.json();
+    //const data = await response.text();
+
+    if (!data.estado) {
+      let mensaje = "";
+      if (data.operacion == "deleteFolder") {
+        mensaje = 'Error al borrar la carpeta "' + data.folder + '"';
+      }
+      alert(mensaje);
+    }
+    // let textContent = JSON.stringify(data, null, 2);
+    // alert(data["operacion"]);
+    // alert(data.estado);
+    //recargamos el contenido para actualizar los cambios
+    let ruta_busqueda = $("#hd_ruta_actual").val();
+
+    //como se alteraron elementos hay que cargar de nuevo el arbol de carpetas de la izquierda
+    cargarJSTree();
+    cargarContenido(ruta_busqueda);
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}
+
+//funcion de carga de usuarios en el modal de configuracion de usuarios------------------------------------------------------------------
+async function cargarUsuarios() {
+  try {
+    const response = await fetch("?controller=usuarios&action=obtener", {
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      throw new Error("Error en la petición");
+    }
+
+    const data = await response.json();
+    //const data = await response.text();
+
+    let contenido_usuarios = "";
+    let usuarios = data.registros;
+    if (usuarios.length > 0) {
+      for (i = 0; i < usuarios.length; i++) {
+        //let id = items[i].id;
+        let id = usuarios[i].id;
+        let nombre = usuarios[i].nombre;
+        let username = usuarios[i].username;
+        let password = usuarios[i].password;
+        let email = usuarios[i].email;
+        let ip = usuarios[i].ip;
+        let rol_id = usuarios[i].rol_id;
+        let nivel_inicial = usuarios[i].nivel_inicial;
+        contenido_usuarios += "<tr id=" + id + ">";
+        contenido_usuarios += "<td>" + (i + 1) + "</td>";
+        contenido_usuarios += "<td>" + nombre + "</td>";
+        contenido_usuarios += "<td>" + username + "</td>";
+        contenido_usuarios += "<td>" + password + "</td>";
+        contenido_usuarios += "<td>" + email + "</td>";
+        contenido_usuarios += "<td>" + ip + "</td>";
+        contenido_usuarios += "<td>" + rol_id + "</td>";
+        contenido_usuarios += "<td>" + nivel_inicial + "</td>";
+        contenido_usuarios +=
+          "<td>" +
+          "<button class='btn my_btn btn_editar_usuario' title='Editar usuario'><img src='./images/16x16/pencil.png' /></button>" +
+          "<button class='btn my_btn btn_borrar_usuario' title='Borrar usuario'><img src='./images/16x16/cross.png' /></button>" +
+          "</td>";
+        contenido_usuarios += "</tr>";
+      }
+    }
+
+    $("#config_table_users tbody").html(contenido_usuarios);
+
+    //inicializa el datatable de los usuario
+    //initDataTableUsuarios();
+    //var tabla = $("#config_table_users").DataTable();
+    //tabla.draw();
+
+    $("#configUserModal").modal("show");
+  } catch (error) {
+    console.error("Error:", error);
+  }
+}
+
+//funcion de carga de usuarios en el modal de configuracion de usuarios------------------------------------------------------------------
+function cargarConfiguracion() {
+  $("#configModal").modal("show");
+}
+
+//--OTRAS FUNCIONES ----------------------------------------------------------------------------------
+function ajustarImagenTipoArchivo(nombre_imagen) {
+  let extenciones_ivalidas = ["xlsx", "csv"];
+  let pos = nombre_imagen.lastIndexOf(".");
+  let nombre = nombre_imagen.substring(0, pos);
 }

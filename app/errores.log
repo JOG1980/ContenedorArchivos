@@ -1,0 +1,6 @@
+[18-Feb-2026 03:34:42 Europe/Berlin] PHP Warning:  Undefined variable $carpetas_json in C:\xampp\htdocs\ContenedorArchivos\app\views\contenido.php on line 71
+[18-Feb-2026 03:34:50 Europe/Berlin] PHP Warning:  rmdir(__FCONTAINER__/mi_contenido\jardines\Nueva carpeta): Directory not empty in C:\xampp\htdocs\ContenedorArchivos\app\controllers\AdministrarContenidoController.php on line 80
+[18-Feb-2026 03:40:24 Europe/Berlin] PHP Warning:  Undefined variable $carpetas_json in C:\xampp\htdocs\ContenedorArchivos\app\views\contenido.php on line 71
+[18-Feb-2026 03:43:15 Europe/Berlin] PHP Warning:  Undefined variable $carpetas_json in C:\xampp\htdocs\ContenedorArchivos\app\views\contenido.php on line 71
+[18-Feb-2026 03:44:36 Europe/Berlin] PHP Warning:  Undefined variable $carpetas_json in C:\xampp\htdocs\ContenedorArchivos\app\views\contenido.php on line 71
+[18-Feb-2026 03:48:21 Europe/Berlin] PHP Warning:  Undefined variable $carpetas_json in C:\xampp\htdocs\ContenedorArchivos\app\views\contenido.php on line 71

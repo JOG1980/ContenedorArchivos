@@ -6,30 +6,23 @@
 
 
 //session_start();
+// if (session_status() === PHP_SESSION_NONE) {
+//     session_start();
+// }
 
-require_once CONFIG_PATH .'/Config.php'; //incluye la variable de $config_data para la configuracion
+require_once CONFIG_PATH . '/Config.php'; //incluye la variable de $config_data para la configuracion
 //require_once('./utils.php'); //incluye la variable funcion de GetIPClient
-require_once CONTROLLER_PATH.'/AuthController.php'; //incluye las funciones de autenticacion para las IP registradas en la tabla usuarios
-
-/*
-if (empty($_SESSION['intento_login_ip'])) {
-	$_SESSION['intento_login_ip'] = '1';
-}
-else{
+require_once CONTROLLER_PATH . '/AuthController.php'; //incluye las funciones de autenticacion para las IP registradas en la tabla usuarios
 
 
 
-
-}*/
-
-
+class LoginController
+{
 
 
-class LoginController{
-
-    
     //esta funcion se obtiene la IP del cliente ---------------------------------
-    private function getClientIP() {
+    private function getClientIP()
+    {
         $keys = [
             'HTTP_CLIENT_IP',
             'HTTP_X_FORWARDED_FOR',
@@ -51,9 +44,10 @@ class LoginController{
     }
 
 
-    public function validarIp(){
+    public function validarIp()
+    {
 
-        
+
         $client_ip = $this->getClientIP();
 
         //$base_datos = $config_data->base_datos_sqlite;
@@ -63,7 +57,7 @@ class LoginController{
 
         //buscamos si la ip del cliente esta regiustrada en las ips autorizadas
         $reg_ip = $auth->buscarIPenBD($client_ip);
-        if ($reg_ip!==null) {
+        if ($reg_ip !== null) {
             $_SESSION['LOGIN_OK'] = true;
             $_SESSION['nombre_usuario'] = $reg_ip['nombre'];
             //$_SESSION['ip_usuario'] = $reg_ip['ip'];
@@ -71,24 +65,24 @@ class LoginController{
             //$_SESSION['ruta_inicial'] = ROOT_PATH.'/'.$config->contenedor_ruta_base . $reg_ip['nivel_inicial'];
             $_SESSION['nivel_inicial'] = $reg_ip['nivel_inicial'];
             //header("Location: contenido.php");
-            require VIEW_PATH.'/contenido.php';
+            require VIEW_PATH . '/contenido.php';
             exit;
-        }
-        else{
-            require VIEW_PATH.'/login.php';
+        } else {
+            require VIEW_PATH . '/login.php';
             exit;
         }
     }
 
     //funcion para validar usuario por username y password -------------------------------
-    public function validarUsuario($username, $password){
+    public function validarUsuario($username, $password)
+    {
 
         $config = Config::load();
         $base_datos = $config->base_datos_sqlite;
         $auth = new AuthController($base_datos);
 
         $reg_usuario = $auth->buscarUsuarioenBD($username, $password);
-        if ($reg_usuario!==null) {
+        if ($reg_usuario !== null) {
             $_SESSION['LOGIN_OK'] = true;
             $_SESSION['nombre_usuario'] = $reg_usuario['nombre'];
             //$_SESSION['ip_usuario'] = $reg_usuario['ip'];
@@ -96,12 +90,43 @@ class LoginController{
             //$_SESSION['ruta_inicial'] = ROOT_PATH.'/'.$config->contenedor_ruta_base . $reg_usuario['nivel_inicial'];
             $_SESSION['nivel_inicial'] = $reg_usuario['nivel_inicial'];
             //header("Location: contenido.php");
-            require VIEW_PATH.'/contenido.php';
+            require VIEW_PATH . '/contenido.php';
+            exit;
+        } else {
+            require VIEW_PATH . '/login.php';
             exit;
         }
-        else{
-            require VIEW_PATH.'/login.php';
-            exit;
+    }
+
+
+    //funcion para validar usuario por username y password -------------------------------
+    public function logOut()
+    {
+        //session_start();
+
+        // Vaciar variables de sesión
+        $_SESSION = [];
+
+        // Eliminar cookie de sesión
+        if (ini_get("session.use_cookies")) {
+            $params = session_get_cookie_params();
+            setcookie(
+                session_name(),
+                '',
+                time() - 42000,
+                $params["path"],
+                $params["domain"],
+                $params["secure"],
+                $params["httponly"]
+            );
         }
+
+        // Destruir sesión
+        session_destroy();
+
+        // Redirigir al login
+        //header("Location: /index.php?controller");
+        require VIEW_PATH . '/login.php';
+        exit();
     }
 }
