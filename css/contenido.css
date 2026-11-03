@@ -1,5 +1,6 @@
 html {
   font-size: 14px;
+    
 }
 body {
   /*font-size: 14px;*/
@@ -13,6 +14,12 @@ a {
 /*#jstree_div .jstree-anchor {
   font-size: 14px;
 }*/
+
+/*sombra para los modals*/
+.modal-content {
+    /*box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);*/
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
+}
 
 /*borders*/
 .my_barra_menu {
@@ -98,8 +105,44 @@ a {
   font-size: 18px;
 }
 
-.item_icon_detail > a > img {
+/*.item_icon_detail > a > img {
   width: 22px;
+}*/
+
+/*Todas las imagenes dentro del elemento con clase .item_icon_detail*/
+.item_icon_detail img {
+  width: 22px;
+}
+
+
+/*Para todos los datatables ************************************************************************/
+table.dataTable thead th {
+    position: relative !important;
+    padding-right: 7px !important;
+}
+
+table.dataTable thead th::before,
+table.dataTable thead th::after {
+    position: absolute !important;
+    left: auto !important;
+    right: 6px !important;
+    margin: 0 !important;
+}
+
+/* Tabla completa */
+table.dataTable {
+    background-color: transparent !important;
+}
+
+/* Encabezado */
+table.dataTable thead {
+    background-color: transparent !important;
+}
+
+/* Celdas */
+table.dataTable tbody tr,
+table.dataTable tbody td {
+    background-color: transparent !important;
 }
 
 /** ESTILOS DE LA TABLA DE VISTA DETALLES  DE ITEMS **********************************************/
@@ -116,7 +159,9 @@ a {
 #table_items_view th:nth-child(2) {
   /*padding-left: 20px;*/
 }
-/*el th hencabezado*/
+
+/*Para el campo tamaño uno es el tr y otro el td*/
+/*tamaño*/
 #table_items_view th:nth-child(3) {
   width: 150px;
 }
@@ -125,30 +170,49 @@ a {
   text-align: right;
   padding-right: 20px;
 }
+
+/*el tipo*/
 #table_items_view th:nth-child(4) {
   width: 200px;
 }
 
-#table_items_view th:nth-child(5),
-th:nth-child(6) {
-  width: 170px;
+/*fecha creacion*/
+#table_items_view th:nth-child(5), th:nth-child(6) {
+  /*text-align: left;*/
+  width: 200px;
+  /*flex-direction: row;*/
+}
+
+/** ESTILOS DEL MENU DEL CONTENEDOR (BOTON DERERCHO DEL MOUSE) *********************/
+#menu_contenedor {
+  position: fixed; /* o absolute */
+  top: 0;
+  left: 0;
+  /*background: #333;*/
+
+  background: #f4f4f5;
+  /*color: #fff;*/
+  color: #000;
+  padding: 6px 10px;
+  border-radius: 6px;
+  /*font-size: 14px;*/
+  /*pointer-events: none;   /* importante: no bloquea el mouse */
 }
 
 /** ESTILOS DE LA TABLA DE USUARIOS DETALLES  **********************************************/
 /*la mayoria d elos estilos aplican a lso encabezados th y algunos a los cuerpos td*/
 #config_table_users th {
   /*font-size: 16px;*/
-  /*border: 1px solid red;*/
   padding: 3px 2px 3px 2px;
 }
 
 /*id*/
 #config_table_users th:nth-child(1) {
-  width: 30px;
+  width: 40px;
 }
 /*nombre*/
 #config_table_users th:nth-child(2) {
-  width: 150px;
+  width: 200px;
 }
 /*username*/
 #config_table_users th:nth-child(3) {
@@ -177,29 +241,18 @@ th:nth-child(6) {
 }*/
 /*acciones*/
 #config_table_users th:nth-child(9) {
-  width: 60px;
+  width: 70px;
 }
 
-/** ESTILOS DEL MENU DEL CONTENEDOR (BOTON DERERCHO DEL MOUSE) *********************/
-#menu_contenedor {
-  position: fixed; /* o absolute */
-  top: 0;
-  left: 0;
-  /*background: #333;*/
 
-  background: #f4f4f5;
-  /*color: #fff;*/
-  color: #000;
-  padding: 6px 10px;
-  border-radius: 6px;
-  /*font-size: 14px;*/
-  /*pointer-events: none;   /* importante: no bloquea el mouse */
+.mi-modal-width-600px {
+    max-width: 600px;
 }
 
-/*Menu de la configuracion general *************************************************/
+/*Modal de la configuracion general *************************************************/
 .divs_configuracion_general {
-  padding: 10px 10px 10px 10px;
-  /*border: 1px solid #71717B;*/
+  padding: 10px 12px 10px 12px;
+  border: 1px solid #DCDCDC;
   /*background-color: #F4F4F5;*/
   border-radius: 5px;
   background-color: cornflowerblue;
@@ -207,13 +260,53 @@ th:nth-child(6) {
   margin-top: 10px;
 }
 
-.divs_configuracion_general table td {
-  padding: 10px 10px 10px 10px;
+.divs_configuracion_general table{
+  width: 100%;
+
 }
 
-#config_table_users td:nth-child(1) {
-  width: 400px;
-  text-align: right;
+.divs_configuracion_general td:nth-child(1){
+  /*text-align: right;*/
+  padding: 2px 10px 2px 10px;
+    
 }
-#config_table_users td:nth-child(2) {
+
+/*
+.divs_configuracion_general td{
+  border: 1px solid red;  
+}*/
+
+.modal-header-config_lista_usuarios {
+    background-color: #9370DB;
+    color: white;
+    /*border-bottom: 1px solid #663399;*/
+    border: 1px solid #DCDCDC;
+}
+
+.modal-header-config_usuarios_agregar {
+    background-color: #32CD32;
+    color: black;
+    /*border-bottom: 1px solid #228B22;*/
+    border: 1px solid #DCDCDC;
+}
+
+
+.modal-header-config_usuarios_editar {
+    background-color: #FFFF00;
+    color: black;
+    /*border-top: 1px solid black;
+    border-left: 1px solid black;
+    border-right: 1px solid black;
+    border-bottom: 1px solid #FFA500;*/
+    border: 1px solid #DCDCDC;
+}
+
+.modal-header-config_usuarios_borrar {
+    background-color: #DC143C;
+    color: white;
+    /*border-top: 1px solid black;
+    border-left: 1px solid black;
+    border-right: 1px solid black;
+    border-bottom: 1px solid #FFA500;*/
+    border: 1px solid #DCDCDC;
 }

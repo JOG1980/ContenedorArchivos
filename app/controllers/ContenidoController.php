@@ -47,8 +47,6 @@ class ContenidoController
     {
         $resultado = [];
 
-
-
         if (!is_dir($ruta)) {
             return $resultado;
         }
@@ -65,16 +63,25 @@ class ContenidoController
             $ruta_completa = $ruta . DIRECTORY_SEPARATOR . $item;
             //$ruta_busqueda_completa = $ruta_busqueda . DIRECTORY_SEPARATOR . $item;
 
+            //caractyeristicas comunes de folders y archivos
+            $fecha_cre = date('Y-m-d H:i:s', filectime($ruta_completa));
+            $fecha_mod = date('Y-m-d H:i:s', filemtime($ruta_completa));
+            
             if (is_dir($ruta_completa)) {
                 $resultado[] = [
                     "nombre" => $item,
-                    "tipo" => "folder"/*,
-                    'ruta'   => $ruta_busqueda_completa*/
+                    "tipo" => "folder",
+                    /*'ruta'   => $ruta_busqueda_completa*/
+                    "fecha_cre" => $fecha_cre,
+                    "fecha_mod" => $fecha_mod,
+                    
                 ];
             } else {
-                $fecha_cre = date('Y-m-d H:i:s', filectime($ruta_completa));
-                $fecha_mod = date('Y-m-d H:i:s', filemtime($ruta_completa));
-                $fsize = intdiv(filesize($ruta_completa), 1024);
+                // $fecha_cre = date('Y-m-d H:i:s', filectime($ruta_completa));
+                // $fecha_mod = date('Y-m-d H:i:s', filemtime($ruta_completa));
+                //$fsize = intdiv(filesize($ruta_completa), 1024);
+                $fsize = round(filesize($ruta_completa) / 1024 , 0);
+                
                 $ext = substr($item, strrpos($item, '.', 0) + 1);
                 $mime_type = mime_content_type($ruta_completa);
                 $resultado[] = [
@@ -140,5 +147,82 @@ class ContenidoController
 
         echo $myJSON; //enviamos de regreso el objeto con estructura json
 
+
+
+
     }
+
+
+
+    public static function listarCarpetasNivel($ruta_base, $ruta, $nivel = 0)
+    {
+        $elementos = scandir($ruta);
+        $res ="";
+
+        foreach ($elementos as $elemento) {
+
+            // Ignorar . y ..
+            if ($elemento === '.' || $elemento === '..') {
+                continue;
+            }
+
+            $rutaCompleta = $ruta . DIRECTORY_SEPARATOR . $elemento;
+
+            // Solo procesar carpetas
+            if (is_dir($rutaCompleta)) {
+
+                //$rutaCompleta_texto = $rutaCompleta;
+                $rutaCompleta_texto = str_replace($ruta_base, "", $rutaCompleta);
+
+                // Mostrar carpeta en el SELECT
+                $res .= '<option value="' . htmlspecialchars($rutaCompleta_texto) . '">';
+
+                // Indentación según el nivel
+                //echo str_repeat('&nbsp;&nbsp;&nbsp;&nbsp;', $nivel);
+
+                //echo htmlspecialchars($elemento);
+                $res .= htmlspecialchars($rutaCompleta_texto);
+
+
+                $res .=  '</option>';
+
+                // Buscar subcarpetas recursivamente
+                $otro_res = self::listarCarpetasNivel($ruta_base,
+                    $rutaCompleta,
+                    $nivel + 1
+                );
+
+                $res .= $otro_res;
+
+            }
+        }
+        return $res;
+    }
+
+    public static function getLevelPaths()
+    {
+
+        $config_data = Config::load();
+
+        //$ruta_busqueda_base = $config_data->contenedor_ruta_base . $nivel_inicial;
+        $ruta_base = $config_data->contenedor_ruta_base ;
+
+        //$items = buscarCarpetasArchivos($ruta_inicial, $ruta_relativa);
+        //$items = self::buscarCarpetasArchivosEnNivel($ruta_busqueda_base, $ruta_busqueda_actual);
+
+        $rutasnivel = "<option value=''></option>".self::listarCarpetasNivel($ruta_base,$ruta_base);
+
+        $myObj = (object)[]; //creamosun objeto vacio			
+        $myObj->rutasnivel = $rutasnivel;
+        //codificacion de datos de obj a json
+        $myJSON = json_encode($myObj);
+
+        echo $myJSON; //enviamos de regreso el objeto con estructura json
+
+
+
+
+    }
+
+
 }

@@ -11,6 +11,14 @@ if (!defined('ROOT_PATH')) { //si la ruta raiz no esta definida, define todas la
     exit;
 }
 
+
+
+//$error_login = $_SESSION['LOGIN_ERROR'] ?? false;
+//$_SESSION['LOGIN_ERROR'] = false;//reiniciamos el valor de error login
+$error_login = $_GET['LOGIN_ERROR'] ?? false;
+
+
+require_once CONFIG_PATH . '/Config.php'; //incluye la variable de $config_data para la configuracion
 $config_data = Config::load();
 
 ?>
@@ -45,14 +53,17 @@ $config_data = Config::load();
             width: 100%;
             height: 100%;
             /*background: url("../images/subestacion.png") no-repeat center center;*/
-            opacity: 0.5;
+            /*opacity: 0.5;*/
+            opacity: <?php echo $config_data->app_pagina_login_imagen_fondo_opacy;?>;
             /* Transparencia solo en la imagen */
             pointer-events: none;
             /* No bloquea clics */
             z-index: -1;
             /* Detrás del contenido */
 
-            background-image: url("./images/fondo2.jpg");
+            /*background-image: url("./images/editable/background_image.jpg");*/
+            background-image: url("./images/editable/<?php echo $config_data->app_pagina_login_imagen_fondo;?>");
+             
             /* URL de la imagen */
             background-size: cover;
             /* Ajusta la imagen al tamaño de la pantalla */
@@ -68,9 +79,11 @@ $config_data = Config::load();
         .contenido {
             background: rgba(255, 255, 255, 1.0);
             padding: 20px;
-            margin: 200px auto;
+            margin: 150px auto;
             width: 650px;
             border-radius: 10px;
+            
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.5);
         }
     </style>
 
@@ -84,39 +97,42 @@ $config_data = Config::load();
     <div class="contenido">
 
         <div class="container">
-            <div class="row" style="padding: 15px 15px 15px 15px; text-align: center;">
-                <div class="col" style="text-align: center;">
-                    <h2><?php echo $config_data->titulo3; ?></h2>
+            <div class="row" style="padding: 15px 15px 10px 15px; text-align: center;">
+                <div class="col" style="text-align: center;  color: <?php echo $config_data->titulo_pagina_color;?>; <?php  if($config_data->sombras_texto=='1') echo 'text-shadow: 2px 2px 4px #000;' ?>">
+                    <h2 ><?php echo $config_data->titulo_pagina; ?></h2>
                 </div>
             </div>
-            <div class="row" style="padding: 15px 15px 15px 15px; text-align: center;">
+            <div class="row" style="padding: 10px 15px 15px 15px; text-align: center;">
                 <div class="col">
-                    <img src="images/login.png" style='width: 200px;' />
+                    <img src="images/editable/login.png" style='width: 200px;' />
                 </div>
                 <div class="col">
-                    <form action="?controller=login&action=loginUser" method="post">
-                        <br>
-                        <table>
-                            <tr>
-                                <td style='text-align: right;'><label>Usuario:</label>
-                                </td>
-                                <td style='padding: 10px 10px 10px 10px;'><input type="text" name="username" required>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td style='text-align: right;'><label>Contraseña:</label>
-                                </td>
-                                <td style='padding: 10px 10px 10px 10px;'><input type="password" name="password" required>
-                                </td>
-                            </tr>
-                        </table>
-
+                    <form id="loginForm" action="?controller=login&action=loginUser" method="post">
+                        <div  style="padding-top: 15px;">
+                            <table>
+                                
+                                <tr style="padding-top: 10px;">
+                                    <td style='text-align: right;'><label>Usuario:</label>
+                                    </td>
+                                    <td style='padding: 10px 10px 10px 10px;'><input type="text" name="username" required>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td style='text-align: right;'><label>Contraseña:</label>
+                                    </td>
+                                    <td style='padding: 10px 10px 10px 10px;'><input type="password" name="password" required>
+                                    </td>
+                                </tr>
+                                <tr><td  colspan="2"><?php if($error_login) echo '<label class="text-danger" style="font-size: 12px; font-weight:bold;">Error en el Usuario y/o Contraseña</label>';?></td></tr>
+                            </table>
+                        </div>
                         <div style='text-align: left; font-size: 12px;'>
-                            <a href=>Enviar contraseña al email</a>
+                            <a href="?controller=recobrarcredenciales&action=solicitaremail">Enviar datos de acceso al email</a>
                         </div>
                         <br>
                         <div style='text-align: right;'>
-                            <button type="submit">Entrar</button>
+                            <button type="button" class="btn  btn-warning" name="nologin" onclick="submitInvitado();" style="<?php if($config_data->contenedor_privado=='1') echo 'visibility: hidden;';  ?>">Entrar como invitado</button>
+                            <button type="submit" class="btn  btn-primary" name="loginUser" onclick="submitConCredenciales();">Entrar</button>
                         </div>
                     </form>
 

@@ -33,11 +33,31 @@ class AuthController
     //buscamos el usuario y su contraseña ---------------------
     public function buscarUsuarioenBD($username, $password)
     {
+        $username = strtolower($username);
+        
         $rows = $this->usuario->buscarUsuario($username, $password);
 
         foreach ($rows as $row) {
             //echo $row['nombre'] . "<br>";
-            if ($username == $row['username'] && $password == $row['password']) {
+            $c_username =  strtolower($row['username']);
+            $c_password = $row['password'];
+            if ($username == $c_username  && $password == $c_password ) {
+
+                return $row;
+            }
+        }
+        return null;
+    }
+
+
+    //buscamos el usuario y su contraseña ---------------------
+    public function buscarEmailenBD($email)
+    {
+        $rows = $this->usuario->buscarEmail($email);
+
+        foreach ($rows as $row) {
+            //echo $row['nombre'] . "<br>";
+            if ($email == $row['email'] ) {
 
                 return $row;
             }

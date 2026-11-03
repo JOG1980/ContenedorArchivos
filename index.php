@@ -29,6 +29,13 @@ ini_set('error_log', 'app/errors/errores.log');
 $controller = $_GET['controller'] ?? 'login';
 $action = $_GET['action'] ?? 'loginIP';
 
+//se accede a la configuracion para saber que tipo de contenedor es si publico o privado
+require_once CONFIG_PATH . '/Config.php'; //incluye la variable de $config_data para la configuracion
+$config = Config::load();
+$contenedor_privado = $config->contenedor_privado;
+
+
+
 if ($controller == 'login') {
     if ($action == 'loginIP') {
         require_once CONTROLLER_PATH . '/LoginController.php';
@@ -45,22 +52,23 @@ if ($controller == 'login') {
             $obj->validarUsuario($username, $password);
             exit;
         }
+        else{
+            //si se ejecuta esta parte es porque las credenciales enviadas estan vacias
+            $_GET['LOGIN_ERROR'] = true; //la utiklizamos para saber que ubo un error de usuario y password
+        }
     }
-    /*else if ($action == 'loginUser') {
+    else if ($action == 'nologin') {
 
-        $datos = json_decode(file_get_contents("php://input"), true);
-
-        $username = $datos['username'];
-        $password = $datos['password'];
-
+        if($contenedor_privado=='0'){
         // Existe y tiene valor
-        if (!empty($username) && !empty($password)) {
             require_once CONTROLLER_PATH . '/LoginController.php';
             $obj = new LoginController();
-            $obj->validarUsuario($username, $password);
+            $obj->noValidar();
             exit;
-        }
-    }*/ else if ($action == 'logOut') {
+        }   
+    }
+   
+     else if ($action == 'logOut') {
         require_once CONTROLLER_PATH . '/LoginController.php';
         $obj = new LoginController();
         $obj->logOut();
@@ -87,7 +95,14 @@ if ($controller == 'login') {
         ContenidoController::getContenido($nivel_inicial, $ruta_busqueda);
         //require_once CONTROLLER_PATH.'/getCarpetas.php';
         exit;
+    }else if ($action == 'getRutasNiveles') {
+        //Takes a JSON encoded string and converts it into a PHP variable.
+        //$datos = json_decode($_POST['datos']);
+        ContenidoController::getLevelPaths();
+        //require_once CONTROLLER_PATH.'/getCarpetas.php';
+        exit;
     }
+
 } else if ($controller == 'downloadFiles') {
 
     require_once CONTROLLER_PATH . '/DownloadFilesController.php';
@@ -166,7 +181,9 @@ if ($controller == 'login') {
         }
     }
     exit;
-} else if ($controller == 'usuarios') {
+}
+//configuracion de usuarios --------------------------
+else if ($controller == 'usuarios') {
 
     $rol_id = $_SESSION["rol_id"];
     //Si el perfil es de superusuario y usuario
@@ -179,15 +196,85 @@ if ($controller == 'login') {
             $obj = new UsuariosController();
             $obj->obtenerTodosUsuarioBD();
             exit;
-        } else if ($action == 'folder_delete') {
+        } else if ($action == 'nuevo') {
+            $datos = json_decode(file_get_contents("php://input"), true);
+            $nombre = $datos['nombre'];
+            $username = $datos['username'];
+            $password = $datos['password'];
+            $email = $datos['email'];
+            $ip = $datos['ip'];
+            $rol = $datos['rol'];
+            $nivel = $datos['nivel'];
+            $obj = new UsuariosController();
+            $obj->nuevoUsuarioBD($nombre,$username,$password,$email,$ip,$rol,$nivel);
             exit;
-        } else if ($action == 'file_delete') {
+        } else if ($action == 'actualizar') {
+            $datos = json_decode(file_get_contents("php://input"), true);
+            $id = $datos['id'];
+            $nombre = $datos['nombre'];
+            $username = $datos['username'];
+            $password = $datos['password'];
+            $email = $datos['email'];
+            $ip = $datos['ip'];
+            $rol = $datos['rol'];
+            $nivel = $datos['nivel'];
+            $obj = new UsuariosController();
+            $obj->actualizarUsuarioBD($id,$nombre,$username,$password,$email,$ip,$rol,$nivel);
             exit;
-        } else if ($action == 'folder_file_rename') {
+        } else if ($action == 'borrar') {
+            $datos = json_decode(file_get_contents("php://input"), true);
+            $id = $datos['id'];
+            $obj = new UsuariosController();
+            $obj->borrarUsuarioBD($id);
             exit;
         }
     }
 }
+//configuracion general --------------------------
+else if ($controller == 'configuracion') {
+
+    $rol_id = $_SESSION["rol_id"];
+
+    $datos = json_decode(file_get_contents("php://input"), true);
+    //Si el perfil es de superusuario y usuario
+    if ($rol_id == 1) {
+
+
+        require_once CONTROLLER_PATH . '/ConfiguracionController.php';
+
+        if ($action == 'obtener') {
+            $obj = new ConfiguracionController();
+            $obj->obtener();
+            exit;
+        } else if ($action == 'guardar') {
+
+            //$nuevo_nombre = $datos ?? "";
+            $obj = new ConfiguracionController();
+            $obj->guardar($datos);
+            exit;
+        }
+    }
+}
+//recobrar cr4edenciales --------------------------
+else if ($controller == 'recobrarcredenciales') {
+
+
+    require_once CONTROLLER_PATH . '/RecobrarCredencialesController.php';
+
+    if ($action == 'solicitaremail') {
+
+        RecobrarCredencialesController::solicitarEmail();
+        exit;
+    } else if ($action == 'enviaremail') {
+
+
+        $email = $_POST['email'] ?? '';
+        RecobrarCredencialesController::enviarEmail($email);
+        exit;
+    }
+}
+
+
 
 require VIEW_PATH . '/login.php';
 

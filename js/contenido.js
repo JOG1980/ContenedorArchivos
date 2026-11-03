@@ -1,10 +1,22 @@
+
+//extensiones
+/*lista_extensiones = {
+  "docx":"doc",
+  "csv":"xls",
+  "xlsx":"xls",
+}*/
+
+//funcion ready------------------
 $(function () {
   initFuncionesGenerales();
   initJSTree();
   initButtonsOn();
 
-  // inicial
+  //initDataTable();//esta se manda llamar despues de que se genera la vista
 
+  intModalDraggable(); //hace los modals draggables
+
+  // inicial
   cargarContenido("");
 
   let rol_id = $("#hd_rol_id").val();
@@ -149,20 +161,33 @@ function initDataTable() {
     language: {
       emptyTable: "No hay archivos",
     },
-    autoWidth: false,
-    /* columnDefs: [
-      { width: "40px", targets: 0 },
-      { width: "300px", targets: 2 },
-      { width: "180px", targets: [3, 4, 5] },
-    ],*/
+    autoWidth: true,
+    columnDefs: [
+      { orderable: false, targets: 0 /* quitamos el sortable de la columna del checkbox*/ },
+      //{ targets: [2], visible: false},
+      // { width: "40px", targets: 0 },
+      // { width: "300px", targets: 2 },
+      // { width: "180px", targets: [3, 4, 5] },
+    ],
   }); //datatable_es-ES
+
+
+  /*Para todos los datatables ************************************************************************/
+//$("#table_items_view thead th").css({"position":"relative", "padding-right":"30px !important","border":"1px solid red"});
+
+//$("#table_items_view thead th::before").css({"position":"absolute !important", "right": "5px !important", "left": "auto !important","color":"blue"});
+//$("#table_items_view thead th::after").css({"position":"absolute !important", "right": "5px !important", "left": "auto !important","color":"green"});
+
+//$("#table_items_view thead th::before").css("color","red");
+
 }
 
 //inicializa datables de los usuarios -------------
 //esta solo se llama una vez ya que siempre existe desde el inicio de la pagiva como elemento estatico
 function initDataTableUsuarios() {
+
   //tabla de lista de usuarios
-  $("#config_table_users").DataTable({
+  datatable_usuarios = $("#config_table_users").DataTable({
     paging: false,
     info: false,
     lengthChange: false,
@@ -171,7 +196,10 @@ function initDataTableUsuarios() {
       emptyTable: "No hay archivos",
     },
     autoWidth: false,
-    columnDefs: [{ orderable: false, targets: 8 }],
+    columnDefs: [
+      { width: "auto", targets: 7 },
+      { visible: false, targets: [0,7]}, //hace invisibles los campos numero de registro
+      { orderable: false, targets: 10 }],
   }); //datatable_es-ES
 }
 
@@ -286,8 +314,10 @@ function armarResultadosContenidoIconos(contenedor_items, items) {
       // let fecha_creacion = items[i].fecha_creacion;
       // let fecha_modificacion = items[i].fecha_modificacion;
       let ext = items[i].ext;
+      //cambiamos la extension por si no se encuentra
+      ext = cambiarExtensionTipoArchivo(ext);
       let image_name = "file_extension_" + ext + ".png";
-      contenido_items +=
+      /*contenido_items +=
         " <div class='col-3'>" +
         "<div class='item_icon_view' style='display: inline-block;' id='item_" +
         i +
@@ -299,8 +329,8 @@ function armarResultadosContenidoIconos(contenedor_items, items) {
         "' target='_blank'>" +
         "<img src='./images/32x32/" +
         image_name +
-        "'/><label>" +
-        nombre +
+        "'/><label style='display: inline-block; vertical-align: middle; padding-left: 3px;'>" +
+          modificarTextoConEspacios(nombre) +
         "</label></a></div>" +
         "</div>";
     } else {
@@ -313,9 +343,45 @@ function armarResultadosContenidoIconos(contenedor_items, items) {
         "' tipo='folder' >" +
         "<a href='#'>" +
         "<img src='./images/32x32/folder.png' />" +
-        "<label>" +
-        nombre +
+        "<label style='display: inline-block; vertical-align: middle; padding-left: 3px;'>" +
+          modificarTextoConEspacios(nombre) +
         "</label></a></div>" +
+        "</div>";
+    }*/
+    contenido_items +=
+        " <div class='col-3'>" +
+        "<div class='item_icon_view' style='display: inline-block;' id='item_" +
+        i +
+        "' nombre='" +
+        nombre +
+        "' tipo='file' >" +
+        "<a href='" +
+        ruta_completa +
+        "' target='_blank'>" +
+        "<div style='display: flex; gap: 1px; align-items: flex-start;'>" +
+        "<div>"+
+        "<img src='./images/32x32/" +
+        image_name +
+        "'/></div>"+
+        "<div><label style='display: inline-block; vertical-align: top; padding-left: 3px;'>" +
+          nombre +
+        "</label></div></div></a></div>" +
+        "</div>";
+    } else {
+      contenido_items +=
+        " <div class='col-3'>" +
+        "<div class='item_icon_view mostrarContenidoCarpeta' style='display: inline-block;' id='item_" +
+        i +
+        "' nombre='" +
+        nombre +
+        "' tipo='folder' >" +
+        "<a href='#'>" +
+         "<div style='display: flex; gap: 1px; align-items: flex-start;'>" +
+        "<div>"+
+        "<img src='./images/32x32/folder.png' /></div>" +
+        "<div><label style='display: inline-block; vertical-align: middle; padding-left: 3px;'>" +
+          nombre +
+        "</label></div></div></a></div>" +
         "</div>";
     }
 
@@ -333,27 +399,36 @@ function armarResultadosContenidoIconos(contenedor_items, items) {
 function armarResultadosContenidoDetalles(contenedor_items, items) {
   let contenido_items =
     "<table id='table_items_view' class='table'>" +
-    "<thead  class='table-light'><tr><th><input type='checkbox' id='all_checkbox'>" +
-    "</th><th>Nombre</th>" +
+    "<thead  class='table-light'>"+
+    "<tr>"+
+    "<th><input type='checkbox' id='all_checkbox'></th>"+
+    "<th>Nombre</th>" +
     "<th>Tamaño</th>" +
-    "<th>Tipo</th><th>Fecha Creación</th>" +
+    "<th>Tipo</th>"+
+    "<th>Fecha Creación</th>" +
     "<th>Fecha Modificación</th>" +
-    "</tr></thead><tbody>";
+    "</tr></thead>" +
+    "<tbody>";
   let contador = 1;
   for (i = 0; i < items.length; i++) {
     //let id = items[i].id;
     let nombre = items[i].nombre;
     let tipo = items[i].tipo;
 
+    let fecha_cre = items[i].fecha_cre;
+    let fecha_mod = items[i].fecha_mod;
+      
     //let nombre = items[i].nombre;
     let ruta_completa = items[i].ruta_completa;
 
     if (tipo == "file") {
       let fsize = items[i].fsize;
       let mime_type = items[i].mime_type;
-      let fecha_cre = items[i].fecha_cre;
-      let fecha_mod = items[i].fecha_mod;
+      //let fecha_cre = items[i].fecha_cre;
+      //let fecha_mod = items[i].fecha_mod;
       let ext = items[i].ext;
+      //cambiamos la extension por si no se encuentra
+      ext = cambiarExtensionTipoArchivo(ext);
       let image_name = "file_extension_" + ext + ".png";
       contenido_items +=
         "<tr TIPO='file'><td><input type='checkbox' name='checkbox_" +
@@ -368,12 +443,13 @@ function armarResultadosContenidoDetalles(contenedor_items, items) {
         "<a href='" +
         ruta_completa +
         "' target='_blank'>" +
-        "<img src='./images/32x32/" +
+        "<div style='display: flex; gap: 5px; align-items: flex-start;'>"+
+        "<div><img src='./images/32x32/" +
         image_name +
-        "'/>" +
+        "'/></div><div>" +
         "<label>" +
         nombre +
-        "</label></a>" +
+        "</label></div></div></a>" +
         "</div></td>" +
         "<td>" +
         fsize +
@@ -381,12 +457,12 @@ function armarResultadosContenidoDetalles(contenedor_items, items) {
         "<td>" +
         mime_type +
         "</td>" +
-        "<td>" +
+        "<td><label>" +
         fecha_cre +
-        "</td>" +
-        "<td>" +
+        "</label></td>" +
+        "<td><label>" +
         fecha_mod +
-        "</td>" +
+        "</label></td>" +
         "</tr>";
     } else {
       contenido_items +=
@@ -400,16 +476,19 @@ function armarResultadosContenidoDetalles(contenedor_items, items) {
         nombre +
         "' tipo='folder'>" +
         "<a href='#'>" +
+        "<div style='display: flex; gap: 3px; align-items: flex-start;'><div>" +
         "<img src='./images/32x32/folder.png' />" +
+        "</div><div>"+
         "<label>" +
         nombre +
-        "</label></a>" +
+        "</label></div></div></a>" +
         "</div></td>" +
         "<td>&nbsp;</td>" +
         "<td>&nbsp;</td>" +
-        "<td>&nbsp;</td>" +
-        "<td>&nbsp;</td>" +
+        "<td><label>"+fecha_cre+"</label></td>" +
+        "<td><label>"+fecha_mod+"</label></td>" +
         "</tr>";
+
     }
 
     contador++;
@@ -417,7 +496,10 @@ function armarResultadosContenidoDetalles(contenedor_items, items) {
 
   contenido_items += "</tbody></table>";
   contenedor_items.html(contenido_items);
+  
+  //pintamos el datatable cada ves que visdualizamos por detalles
   initDataTable();
+  
 }
 
 //actualiza el elemento del arbol seleccionado ---------------------------------------------
@@ -445,6 +527,7 @@ function initButtonsOn() {
     //cargamos el nuevo contenido
     cargarContenido(ruta_busqueda);
   });
+
 
   // $(document).on("click", "#btn_cargar_carpetas", function () {
   //   let rura_carpeta_contenedor = $("#hd_ruta_contenedor").val();
@@ -522,14 +605,113 @@ function initButtonsOn() {
     downloadFiles(archivos);
   });
 
-  //boton configuracion usuario -----------------------------------------------------------
-  $(document).on("click", "#btn_config_user", function (event) {
-    cargarUsuarios();
+
+
+
+  //boton cargar configuracion usuario -----------------------------------------------------------
+  $(document).on("click", "#btn_config_list_users", function (event) {
+    cargarListaUsuarios();
+    cargarRutasNivel();//carga los datos actualizados d elas rutas de novel para cuando se asignen a los usuarios
   });
+
+
+  //boton cargar configuracion usuario -----------------------------------------------------------
+  $(document).on("click", "#btn_config_user_ejecutar_accion", function (event) {
+     let usuario_accion = $("#hd_usuario_accion_seleccionada").val();
+      
+    let usuario_id = $("#hd_usuario_seleccionado").val();
+    let nombre_usuario = $("#tb_config_user_nombre_usuario").val();
+    let username = $("#tb_config_user_username").val();
+    let password = $("#tb_config_user_password").val();
+    let email = $("#tb_config_user_email").val();
+    let direccion_ip = $("#tb_config_user_direccion_ip").val();
+    let rol_id = $("#select_config_user_rol").val();
+    let nivel_inicial = $("#tb_config_user_nivel_inicial").val();
+
+      accionUsuario(usuario_accion, usuario_id, nombre_usuario, username, password, email, direccion_ip, rol_id, nivel_inicial);
+
+  });
+
+  //boton cargar lista de  configuracion usuario -----------------------------------------------------------
+  $(document).on("click", "#btn_agregar_usuario", function (event) {
+    //cargarListaUsuarios();
+    mostrarModalAgregarUsuario();
+    //alert("agregar usuarios");
+  });
+
+  
+  //esta funcion es para editar el usuario seleccioando -----
+  $(document).on("click", ".btn_editar_usuario", function () {
+
+     const renglon = $(this).parent().parent();//apuntamos al renglos
+    //esto se ocupa para componentes sin datatable ---
+   
+    // let num = renglon.find('td:nth-child(1)').text(); //es el numero de renglin en la tabla, lo ocupamos despues para obtener datos
+    // let nombre_usuario = renglon.find('td:nth-child(2)').text();
+    // let username = renglon.find('td:nth-child(3)').text();
+    // let password = renglon.find('td:nth-child(4)').text();
+    // let email = renglon.find('td:nth-child(5)').text();
+    // let ip = renglon.find('td:nth-child(6)').text();
+    // let rol_id = renglon.find('td:nth-child(7)').text("rol_id");
+    // let nombre_rol = renglon.find('td:nth-child(7)').text();
+    // let nivel_inicial = renglon.find('td:nth-child(8)').text();
+
+
+    //es el numero de renglin en la tabla, lo ocupamos despues para obtener datos
+    let num = renglon.find('td:nth-child(1)').text() -1; 
+
+    //**IMPORTANTE********/
+    //para componentes con datatable es con el api de datatable
+     datatable_usuarios = $("#config_table_users").DataTable();
+    //referenciamos el numero de renglon para poder accesar a los datos desde las funciones de la api de datatable
+    let fila = datatable_usuarios.row(num);
+    let datos = fila.data();
+    let usuario_id = datos[0]; //el id 0 es la columna oculta con el id del registro, pa posicion 1 es el contador de renglon
+    let num_reg = datos[1];
+    let nombre_usuario = datos[2];
+    let username = datos[3];
+    let password = datos[4];
+    let email = datos[5];
+    let ip = datos[6];
+    let rol_id = datos[7];
+    let nombre_rol = datos[8];
+    let nivel_inicial = datos[9];
+
+    mostrarModalEditarUsuario(usuario_id, nombre_usuario, username, password, email, ip, rol_id, nivel_inicial);
+  });
+
+  //esta funcion es para borrar el usuario seleccioando -----
+  $(document).on("click", ".btn_borrar_usuario", function () {
+    const renglon = $(this).parent().parent();//apuntamos al renglos
+    //es el numero de renglin en la tabla, lo ocupamos despues para obtener datos
+    let num = renglon.find('td:nth-child(1)').text() -1; 
+    //para componentes con datatable es con el api de datatable
+     datatable_usuarios = $("#config_table_users").DataTable();
+    //referenciamos el numero de renglon para poder accesar a los datos desde las funciones de la api de datatable
+    let fila = datatable_usuarios.row(num);
+    let datos = fila.data();
+    let usuario_id = datos[0]; //el id 0 es la columna oculta con el id del registro, pa posicion 1 es el contador de renglon
+    let num_reg = datos[1];
+    let nombre_usuario = datos[2];
+    let username = datos[3];
+    let password = datos[4];
+    let email = datos[5];
+    let ip = datos[6];
+    let rol_id = datos[7];
+    let nombre_rol = datos[8];
+    let nivel_inicial = datos[9];
+    mostrarModalBorrarUsuario(usuario_id, nombre_usuario, username, password, email, ip, rol_id, nivel_inicial);
+  });
+
 
   //boton configuracion general -----------------------------------------------------------
   $(document).on("click", "#btn_config", function (event) {
     cargarConfiguracion();
+  });
+
+  //boton cargar configuracion usuario -----------------------------------------------------------
+  $(document).on("click", "#btn_config_guardar", function (event) {
+    guardarConfiguracion();
   });
 
   //boton salir de la session -----------------------------------------------------------
@@ -579,10 +761,10 @@ function initButtonsOn() {
 
         label.replaceWith(
           "<input type='text' id='editing_name' value='" +
-            l_nombre +
-            "' last_value='" +
-            l_nombre +
-            "'/>",
+          l_nombre +
+          "' last_value='" +
+          l_nombre +
+          "'/>",
         );
         $("#editing_name").focus();
       } else if (tipo_item == "file_delete") {
@@ -598,10 +780,10 @@ function initButtonsOn() {
 
         label.replaceWith(
           "<input type='text' id='editing_name' value='" +
-            l_nombre +
-            "' last_value='" +
-            l_nombre +
-            "'/>",
+          l_nombre +
+          "' last_value='" +
+          l_nombre +
+          "'/>",
         );
         $("#editing_name").focus();
       }
@@ -761,6 +943,8 @@ function initFuncionesGenerales() {
   });
 }
 
+
+
 //inicializamos los menus contextuales ------------------------------------------------------------------------------------------------
 function initMenuContenedor() {
   const menu_contenedor = document.getElementById("menu_contenedor");
@@ -807,6 +991,40 @@ function initMenuContenedor() {
     },
   );
 }
+
+//Esta funcion vuelve draggabkles los modals 20260729 --------------------------------------------------
+function intModalDraggable() {
+  let dragging = false;
+  let x = 0;
+  let y = 0;
+  $(".modal-header").css("cursor", "move");
+  $(".modal-header").on("mousedown", function (e) {
+    const dialog = $(this).closest(".modal-dialog");
+    dragging = true;
+    let ancho =  dialog.css("width"); //obtenemos el ancho para poderlo asignar despues
+    x = e.clientX - dialog.offset().left;
+    y = e.clientY - dialog.offset().top;
+    dialog.css({
+      position: "fixed",
+      margin: 0,
+      left: e.clientX - x,
+      top: e.clientY - y,
+      width: ancho
+    });
+    $(document).on("mousemove.drag", function (e) {
+      if (!dragging) return;
+      dialog.css({
+        left: e.clientX - x,
+        top: e.clientY - y
+      });
+    });
+  });
+  $(document).on("mouseup", function () {
+    dragging = false;
+    $(document).off("mousemove.drag");
+  });
+}
+
 
 function mostrarMenuContenedor(tipo) {
   if (tipo == "file") {
@@ -889,9 +1107,16 @@ async function administrarContenido(
   }
 }
 
+
+//***************************************************************************************************************************** */
+// FUNCIONES DE USUARIOS
+//***************************************************************************************************************************** */
 //funcion de carga de usuarios en el modal de configuracion de usuarios------------------------------------------------------------------
-async function cargarUsuarios() {
+async function cargarListaUsuarios() {
   try {
+    //ejrcutar cargador
+    loader(true);
+
     const response = await fetch("?controller=usuarios&action=obtener", {
       method: "POST",
     });
@@ -902,59 +1127,528 @@ async function cargarUsuarios() {
 
     const data = await response.json();
     //const data = await response.text();
-
+//alert(JSON.stringify(data.registros));
     let contenido_usuarios = "";
     let usuarios = data.registros;
-    if (usuarios.length > 0) {
-      for (i = 0; i < usuarios.length; i++) {
+
+    $("#num_lista_usurios").text(usuarios.length);
+    
+    
+     if (usuarios.length > 0) {
+
+       datatable_usuarios = $("#config_table_users").DataTable();
+      //limpiamos el componente datatable
+      datatable_usuarios.clear();
+       for (i = 0; i < usuarios.length; i++) {
+
+        //alert(JSON.stringify(usuarios[i]));
         //let id = items[i].id;
         let id = usuarios[i].id;
+        let num = i+1;
         let nombre = usuarios[i].nombre;
         let username = usuarios[i].username;
         let password = usuarios[i].password;
-        let email = usuarios[i].email;
-        let ip = usuarios[i].ip;
+        let email = usuarios[i].email ?? ''; // el simbolo ??'' es que si no existe el valor (null) regresa ''
+        let ip = usuarios[i].ip ?? '';
         let rol_id = usuarios[i].rol_id;
-        let nivel_inicial = usuarios[i].nivel_inicial;
-        contenido_usuarios += "<tr id=" + id + ">";
-        contenido_usuarios += "<td>" + (i + 1) + "</td>";
-        contenido_usuarios += "<td>" + nombre + "</td>";
-        contenido_usuarios += "<td>" + username + "</td>";
-        contenido_usuarios += "<td>" + password + "</td>";
-        contenido_usuarios += "<td>" + email + "</td>";
-        contenido_usuarios += "<td>" + ip + "</td>";
-        contenido_usuarios += "<td>" + rol_id + "</td>";
-        contenido_usuarios += "<td>" + nivel_inicial + "</td>";
-        contenido_usuarios +=
-          "<td>" +
-          "<button class='btn my_btn btn_editar_usuario' title='Editar usuario'><img src='./images/16x16/pencil.png' /></button>" +
-          "<button class='btn my_btn btn_borrar_usuario' title='Borrar usuario'><img src='./images/16x16/cross.png' /></button>" +
-          "</td>";
-        contenido_usuarios += "</tr>";
-      }
-    }
+        let nombre_rol = usuarios[i].nombre_rol;
+        let nivel_inicial = usuarios[i].nivel_inicial ?? '';
 
-    $("#config_table_users tbody").html(contenido_usuarios);
+        
+        // contenido_usuarios += "<tr id=" + id + ">";
+        // contenido_usuarios += "<td>" + (i + 1) + "</td>";
+        // contenido_usuarios += "<td>" + nombre + "</td>";
+        // contenido_usuarios += "<td>" + username + "</td>";
+        // contenido_usuarios += "<td>" + password + "</td>";
+        // contenido_usuarios += "<td>" + email + "</td>";
+        // contenido_usuarios += "<td>" + ip + "</td>";
+        // contenido_usuarios += "<td rol_id='"+rol_id+"'>" + nombre_rol + "</td>";
+        // contenido_usuarios += "<td>" + nivel_inicial + "</td>";
+        // contenido_usuarios +=
+        //   "<td>" +
+        //   "<button class='btn my_btn btn_editar_usuario' title='Editar usuario'><img src='./images/16x16/pencil.png' /></button>" +
+        //   "<button class='btn my_btn btn_borrar_usuario' title='Borrar usuario'><img src='./images/16x16/cross.png' /></button>" +
+        //   "</td>";
+        // contenido_usuarios += "</tr>";
+
+        let botones_usuario = "<button class='btn my_btn btn_editar_usuario' title='Editar usuario'><img src='./images/16x16/pencil.png' /></button>";
+            botones_usuario +=   "<button class='btn my_btn btn_borrar_usuario' title='Borrar usuario'><img src='./images/16x16/cross.png' /></button>";
+       
+        
+        datatable_usuarios.row.add([
+              id,
+              num, 
+              nombre, 
+              username, 
+              password,
+              email, 
+              ip,
+              rol_id, 
+              nombre_rol, 
+              nivel_inicial,
+              botones_usuario]);
+        
+
+       }
+     }
+
+    datatable_usuarios.draw(false);
+
+    //$("#config_table_users tbody").html(contenido_usuarios);
 
     //inicializa el datatable de los usuario
     //initDataTableUsuarios();
     //var tabla = $("#config_table_users").DataTable();
     //tabla.draw();
 
-    $("#configUserModal").modal("show");
+    $("#configUserListModal").modal("show");
+
+    //ejrcutar cargador
+    loader(false);
+
   } catch (error) {
     console.error("Error:", error);
   }
 }
 
+
 //funcion de carga de usuarios en el modal de configuracion de usuarios------------------------------------------------------------------
-function cargarConfiguracion() {
-  $("#configModal").modal("show");
+async function accionUsuario(
+        accion,
+        id,
+        nombre,
+        username,
+        password,
+        email,
+        ip,
+        rol,
+        nivel
+) {
+
+
+  try {
+ 
+     const obj = new Object();
+    let ejecutar = false;
+ 
+    if(accion=='nuevo'){
+      ejecutar=true;
+      obj.nombre =nombre;
+      obj.username =username;
+      obj.password =password;
+      obj.email =email;
+      obj.ip =ip;
+      obj.rol =rol;
+      obj.nivel =nivel;
+      
+      
+    }
+    if(accion=='actualizar' ){
+      ejecutar=true;
+      obj.id = id;
+      obj.nombre =nombre;
+      obj.username =username;
+      obj.password =password;
+      obj.email =email;
+      obj.ip =ip;
+      obj.rol =rol;
+      obj.nivel =nivel;
+    }
+    else if( accion=='borrar' ){
+      ejecutar=true;
+      obj.id = id;
+    }
+    
+    //si las acciones son validas para la ejecucion
+    if(ejecutar){
+
+      //ejrcutar cargador
+      loader(true);
+
+      let obj_json = JSON.stringify(obj);
+
+      const response = await fetch("?controller=usuarios&action="+accion, {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+          },
+          body: obj_json
+      });
+
+      if (!response.ok) {
+        throw new Error("Error en la petición");
+      }
+
+      const data = await response.json();
+      
+     
+      let usuarios = data.registros;
+
+      datatable_usuarios.draw(false);
+
+      loader(false); //ocultar cargador
+
+      //repintamos la lista de usuarios
+      cargarListaUsuarios();
+      //$("#configUserListModal").modal("show");
+    }//end if ejecutar
+
+  } catch (error) {
+    console.error("Error:", error);
+  }//end catch
+
+  
 }
 
+
+
+//--------------------------------------------------------------------------------------------------------------------------------
+//con esta funcion mostramos el modal de configurar usuario en blanc para agregar un nuevo usuario
+function mostrarModalAgregarUsuario() {
+
+  //asignamos la seleccion seleccionada para los usuarios
+  $("#hd_usuario_accion_seleccionada").val('nuevo');
+
+  $("#tb_config_user_nombre_usuario").val('');
+  $("#tb_config_user_username").val('');
+  $("#tb_config_user_password").val('');
+  $("#tb_config_user_email").val('');
+  $("#tb_config_user_direccion_ip").val('');
+  $("#select_config_user_rol").val(3);
+  $("#tb_config_user_nivel_inicial").val('');
+
+  //cambiamos encabezados de la ventanba modal
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-header").addClass("modal-header-config_usuarios_agregar");
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-header").removeClass("modal-header-config_usuarios_editar modal-header-config_usuarios_borrar");
+  $("#configUserModalLabel").text("Usuario - Agregar");
+
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-body > .divs_configuracion_general").addClass("modal-header-config_usuarios_agregar");
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-body > .divs_configuracion_general").removeClass("modal-header-config_usuarios_editar modal-header-config_usuarios_borrar");
+  
+  $("#btn_config_user_ejecutar_accion").addClass("modal-header-config_usuarios_agregar");
+  $("#btn_config_user_ejecutar_accion").removeClass("modal-header-config_usuarios_editar modal-header-config_usuarios_borrar");
+
+  
+  //cambiams el texto del boton
+  $("#btn_config_user_ejecutar_accion").text("Guardar");
+
+  $("#configUserModal").modal("show");
+}
+
+
+//--------------------------------------------------------------------------------------------------------------------------------
+//con esta funcion mostramos el modal de configurar usuario en blanc para agregar un nuevo usuario
+function mostrarModalEditarUsuario(id_usuario, nombre_usuario, username, password, email, direccion_ip, rol_id, nivel_inicial) {
+
+  //asignamos la seleccion seleccionada para los usuarios
+  $("#hd_usuario_accion_seleccionada").val('actualizar');
+  $("#hd_usuario_seleccionado").val(id_usuario);
+  
+  $("#tb_config_user_nombre_usuario").val(nombre_usuario);
+  $("#tb_config_user_username").val(username);
+  $("#tb_config_user_password").val(password);
+  $("#tb_config_user_email").val(email);
+  $("#tb_config_user_direccion_ip").val(direccion_ip);
+  $("#select_config_user_rol").val(rol_id);
+  $("#tb_config_user_nivel_inicial").val(nivel_inicial);
+
+  //cambiamos encabezados de la ventanba modal
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-header").removeClass("modal-header-config_usuarios_agregar modal-header-config_usuarios_borrar");
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-header").addClass("modal-header-config_usuarios_editar");
+  $("#configUserModalLabel").text("Usuario - Editar");
+  
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-body > .divs_configuracion_general").removeClass("modal-header-config_usuarios_agregar modal-header-config_usuarios_borrar");
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-body > .divs_configuracion_general").addClass("modal-header-config_usuarios_editar");
+  
+  $("#btn_config_user_ejecutar_accion").removeClass("modal-header-config_usuarios_agregar modal-header-config_usuarios_borrar");
+  $("#btn_config_user_ejecutar_accion").addClass("modal-header-config_usuarios_editar");
+  
+  //cambiams el texto del boton
+  $("#btn_config_user_ejecutar_accion").text("Actualizar");
+
+  $("#configUserModal").modal("show");
+}
+
+
+//--------------------------------------------------------------------------------------------------------------------------------
+//con esta funcion mostramos el modal de configurar usuario en blanc para agregar un nuevo usuario
+function mostrarModalBorrarUsuario(id_usuario, nombre_usuario, username, password, email, direccion_ip, rol_id, nivel_inicial) {
+
+  //asignamos la seleccion seleccionada para los usuarios
+  $("#hd_usuario_accion_seleccionada").val('borrar');
+  $("#hd_usuario_seleccionado").val(id_usuario);
+
+  $("#tb_config_user_nombre_usuario").val(nombre_usuario);
+  $("#tb_config_user_username").val(username);
+  $("#tb_config_user_password").val(password);
+  $("#tb_config_user_email").val(email);
+  $("#tb_config_user_direccion_ip").val(direccion_ip);
+  $("#select_config_user_rol").val(rol_id);
+  $("#tb_config_user_nivel_inicial").val(nivel_inicial);
+
+  //cambiamos encabezados de la ventanba modal
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-header").removeClass("modal-header-config_usuarios_agregar modal-header-config_usuarios_editar");
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-header").addClass("modal-header-config_usuarios_borrar");
+  $("#configUserModalLabel").text("Usuario - Borrar");
+  
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-body > .divs_configuracion_general").removeClass("modal-header-config_usuarios_agregar modal-header-config_usuarios_editar");
+  $("#configUserModal > .modal-dialog > .modal-content > .modal-body > .divs_configuracion_general").addClass("modal-header-config_usuarios_borrar");
+  
+  $("#btn_config_user_ejecutar_accion").removeClass("modal-header-config_usuarios_agregar modal-header-config_usuarios_editar");
+  $("#btn_config_user_ejecutar_accion").addClass("modal-header-config_usuarios_borrar");
+
+  
+  //cambiams el texto del boton
+  $("#btn_config_user_ejecutar_accion").text("Borrar");
+  
+  $("#configUserModal").modal("show");
+}
+
+//** FUNCIONES CONFIGURACION **************************************************************************************************************************
+//funcion de carga de valores de configuracion en el modal de configuracion de general------------------------------------------------------------------
+
+async function cargarConfiguracion() {
+
+  try {
+
+    //ejrcutar cargador
+    loader(true);
+
+    const response = await fetch("?controller=configuracion&action=obtener", {
+      method: "POST",
+    });
+
+    if (!response.ok) {
+      throw new Error("Error en la petición");
+    }
+
+    const data = await response.json();
+    //const data = await response.text();
+
+    //textos
+    $("#tb_conf_titulo_pagina").val(data.titulo_pagina);
+    $("#tb_conf_titulo1").val(data.titulo1);
+    $("#tb_conf_titulo2").val(data.titulo2);
+    $("#tb_conf_titulo3").val(data.titulo3);
+
+    //colores textos
+    $("#tb_conf_titulo_pagina_color").val(data.titulo_pagina_color);
+    $("#tb_conf_titulo1_color").val(data.titulo1_color);
+    $("#tb_conf_titulo2_color").val(data.titulo2_color);
+    $("#tb_conf_titulo3_color").val(data.titulo3_color);
+
+    //sombras en el texto de los titulos
+    if (data.sombras_texto == '1') {
+      $("#cb_text_shadows").prop('checked', true);
+    }
+    else {
+      $("#cb_text_shadows").prop('checked', false);
+    }
+
+   
+
+    //canvas
+    //radiobutons tipo canvas
+   /* if (data.canvas_usar_background_color == '1') {
+      $("#cb_canvas_usar_background_color").prop('checked', true);
+    }
+    else {
+      $("#cb_canvas_usar_background_color").prop('checked', false);
+    }
+
+    $("#tb_conf_canvas_background_color").val(data.canvas_background_color);*/
+
+
+     //radiobutons canvas
+    if (data.canvas_tipo_fondo == '1') { //imagen
+      $('input[name="rb_canvas_tipo_fondo"][value="1"]').prop('checked', true);
+    }    
+    else if (data.canvas_tipo_fondo == '2') { //color
+       $('input[name="rb_canvas_tipo_fondo"][value="2"]').prop('checked', true);
+    }
+    else { //ninguno
+      $('input[name="rb_canvas_tipo_fondo"][value="0"]').prop('checked', true);
+    }
+    
+    $("#select_canvas_tipo_fondo_opacity").val(data.canvas_tipo_fondo_opacity);
+
+     $("#tb_canvas_tipo_fondo_background_color").val(data.canvas_tipo_fondo_background_color);
+
+
+    //radiobutons tipo contenedor
+    if (data.contenedor_privado == '1') {
+      $('input[name="rb_tipo_contenedor"][value="1"]').prop('checked', true);
+    }
+    else {
+      $('input[name="rb_tipo_contenedor"][value="0"]').prop('checked', true);
+    }
+
+
+    $("#tb_nombre_zip").val(data.archivo_zip_nombre);
+    //radiobutons tipo contenedor
+    if (data.archivo_zip_agregar_fecha == '1') {
+        $("#cb_zip_agregar_fecha").prop('checked', true);
+    }
+    else {
+        $("#cb_zip_agregar_fecha").prop('checked', false);
+    }
+
+
+    $("#tb_smtp_ip").val(data.servidor_smtp_ip);
+    $("#tb_smtp_port").val(data.servidor_smtp_port);
+    $("#tb_smtp_remitente").val(data.servidor_smtp_remitente);
+
+
+    $("#configModal").modal("show");
+
+    //ejrcutar cargador
+    loader(false);
+
+  } catch (error) {
+    console.error("Error:", error);
+  }
+
+}
+
+
+//funcion guardar configuracion------------------------------------------------------------------
+async function guardarConfiguracion() {
+
+  const obj = new Object();
+
+  //textos
+  obj.titulo_pagina = $("#tb_conf_titulo_pagina").val();
+  obj.titulo1 = $("#tb_conf_titulo1").val();
+  obj.titulo2 = $("#tb_conf_titulo2").val();
+  obj.titulo3 = $("#tb_conf_titulo3").val();
+
+  //colores textos
+  obj.titulo_pagina_color = $("#tb_conf_titulo_pagina_color").val();
+  obj.titulo1_color = $("#tb_conf_titulo1_color").val();
+  obj.titulo2_color = $("#tb_conf_titulo2_color").val();
+  obj.titulo3_color = $("#tb_conf_titulo3_color").val();
+
+  //sombras en el texto
+  obj.sombras_texto =  $("#cb_text_shadows").prop('checked');
+
+  //canvas
+  //radiobutons tipo canvas
+  // obj.canvas_usar_background_color = $("#cb_canvas_usar_background_color").prop('checked');//$('input[name="rb_tipo_canvas"]:checked').val();
+  // obj.canvas_background_color =   $("#tb_conf_canvas_background_color").val();
+  //radiobutons canvas
+  obj.canvas_tipo_fondo = $('input[name="rb_canvas_tipo_fondo"]:checked').val();
+  obj.canvas_tipo_fondo_opacity = $("#select_canvas_tipo_fondo_opacity").val();
+  obj.canvas_tipo_fondo_background_color = $("#tb_canvas_tipo_fondo_background_color").val();
+
+  obj.contenedor_privado = $('input[name="rb_tipo_contenedor"]:checked').val();
+  obj.archivo_zip_nombre = $("#tb_nombre_zip").val();
+  //obj.archivo_zip_agregar_fecha = $('input[name="rb_zip_agregar_fecha"]:checked').val();
+  obj.archivo_zip_agregar_fecha =  $("#cb_zip_agregar_fecha").prop('checked');
+  obj.servidor_smtp_ip = $("#tb_smtp_ip").val();
+  obj.servidor_smtp_port = $("#tb_smtp_port").val();
+  obj.servidor_smtp_remitente = $("#tb_smtp_remitente").val();
+
+  let obj_json = JSON.stringify(obj);
+
+  try {
+
+    const response = await fetch(
+      "?controller=configuracion&action=guardar",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        /*body: JSON.stringify({
+          tipo_item: tipo_item,
+          ruta_actual: ruta_actual,
+          nombre_item_seleccionado: nombre_item_seleccionado,
+          nuevo_nombre: nuevo_nombre,
+        }),*/
+        body: obj_json
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Error en la petición");
+    }
+
+    const data = await response.json();
+    //const data = await response.text();
+
+
+    $("#configModal").modal("hide");
+  } catch (error) {
+    console.error("Error:", error);
+  }
+
+}
+
+
+
+
+
+
+//funcion guardar configuracion------------------------------------------------------------------
+async function cargarRutasNivel() {
+  
+  try {
+
+    const response = await fetch(
+      "?controller=contenido&action=getRutasNiveles",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error("Error en la petición");
+    }
+
+    const data = await response.json();
+    //const data = await response.text();
+    $("#tb_config_user_nivel_inicial").html(data.rutasnivel);
+    
+
+    
+  } catch (error) {
+    console.error("Error:", error);
+  }
+
+}
+
+
+
+
+
 //--OTRAS FUNCIONES ----------------------------------------------------------------------------------
-function ajustarImagenTipoArchivo(nombre_imagen) {
+/*function ajustarImagenTipoArchivo(nombre_imagen) {
   let extenciones_ivalidas = ["xlsx", "csv"];
   let pos = nombre_imagen.lastIndexOf(".");
   let nombre = nombre_imagen.substring(0, pos);
+}*/
+
+function cambiarExtensionTipoArchivo(ext) {
+  
+  let ext_sustituta = lista_extensiones[ext];
+
+  if (typeof ext_sustituta === "undefined") 
+    return ext;
+  return ext_sustituta;
 }
+
+//a veces los nombres son muy largos y nevcesitamos introducir un espacio para que se haga multilinea
+/*function modificarTextoConEspacios(texto){
+  let posicion = 45;
+  
+  if(texto.length>posicion){
+    nuevoTexto = texto.slice(0, posicion) + '<br>' + texto.slice(posicion);
+    return nuevoTexto;
+  }
+  return texto;
+}*/
+

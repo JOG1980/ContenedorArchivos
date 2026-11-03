@@ -5,7 +5,7 @@
 	</div>
 	<div style="display:block; position:absolute; top:50%; left:50%;">
 		<div style="display:block; position:relative; left:-50%; border-radius: 25px; text-align: center; width:150px; height:150px; background-color: black; padding:2px; padding: 30px 30px 30px 30px;">
-			<img src='images/demo_wait.gif' width="64" height="64" />
+			<img src='images/assets/demo_wait.gif' width="64" height="64" />
 			<br>
 			<span style="color: white;">Cargando...</span>
 		</div>

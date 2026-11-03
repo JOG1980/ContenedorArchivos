@@ -44,6 +44,22 @@ class LoginController
     }
 
 
+    //lo ocupamos cuando el contenedor es publico y no necesitamos logueo para entrar como invitados
+    public function noValidar()
+    {
+
+            $_SESSION['LOGIN_OK'] = true;
+            $_SESSION['nombre_usuario'] = "Invitado";
+            //$_SESSION['ip_usuario'] = $reg_ip['ip'];
+            $_SESSION['rol_id'] = "3";//invitado  
+            //$_SESSION['ruta_inicial'] = ROOT_PATH.'/'.$config->contenedor_ruta_base . $reg_ip['nivel_inicial'];
+            $_SESSION['nivel_inicial'] = "";
+            //header("Location: contenido.php");
+            require VIEW_PATH . '/contenido.php';
+            exit;
+        
+    }
+
     public function validarIp()
     {
 
@@ -58,6 +74,7 @@ class LoginController
         //buscamos si la ip del cliente esta regiustrada en las ips autorizadas
         $reg_ip = $auth->buscarIPenBD($client_ip);
         if ($reg_ip !== null) {
+             //$_SESSION['LOGIN_ERROR'] = false; 
             $_SESSION['LOGIN_OK'] = true;
             $_SESSION['nombre_usuario'] = $reg_ip['nombre'];
             //$_SESSION['ip_usuario'] = $reg_ip['ip'];
@@ -68,6 +85,7 @@ class LoginController
             require VIEW_PATH . '/contenido.php';
             exit;
         } else {
+             
             require VIEW_PATH . '/login.php';
             exit;
         }
@@ -93,6 +111,7 @@ class LoginController
             require VIEW_PATH . '/contenido.php';
             exit;
         } else {
+            $_GET['LOGIN_ERROR'] = true; //la utiklizamos para saber que ubo un error de usuario y password
             require VIEW_PATH . '/login.php';
             exit;
         }
